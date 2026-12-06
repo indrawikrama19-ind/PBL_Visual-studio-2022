@@ -1,47 +1,54 @@
-﻿Imports CliWrap
-Imports CliWrap.Buffered
-Imports Newtonsoft.Json.Linq
+Imports System.Drawing.Drawing2D
 
-Public Class Form2
+Public Class Form1
 
-    Private Async Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
-        Try
-            If GlobalVar.NilaiIndustri = 0 Then
-                MessageBox.Show("Isi dulu nilai Pembimbing Industri di Form3 ya!")
-                Return
-            End If
+    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        SetRoundedRegion(GroupBox1, 14)
+        SetRoundedRegion(GroupBox2, 14)
+        SetRoundedRegion(GroupBox3, 14)
+        SetRoundedRegion(GroupBox4, 14)
+        SetRoundedRegion(Button1, 22)
+    End Sub
 
-            ' 1. Hitung total 9 kotak dari Form2 (Dospem PNJ)
-            Dim totalPnj As Double = NumericUpDown1.Value + NumericUpDown2.Value + NumericUpDown3.Value +
-                                     NumericUpDown4.Value + NumericUpDown5.Value + NumericUpDown6.Value +
-                                     NumericUpDown7.Value + NumericUpDown8.Value + NumericUpDown9.Value
-            Dim nilaiPnj As Double = totalPnj
+    Private Function GetRoundedPath(rect As Rectangle, radius As Integer) As GraphicsPath
+        Dim path As New GraphicsPath()
+        Dim d As Integer = radius * 2
+        path.AddArc(rect.X, rect.Y, d, d, 180, 90)
+        path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90)
+        path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90)
+        path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90)
+        path.CloseFigure()
+        Return path
+    End Function
 
-            ' 2. Format angka pakai titik desimal
-            Dim argInd As String = GlobalVar.NilaiIndustri.ToString(Globalization.CultureInfo.InvariantCulture)
-            Dim argPnj As String = nilaiPnj.ToString(Globalization.CultureInfo.InvariantCulture)
+    Private Sub SetRoundedRegion(ctrl As Control, radius As Integer)
+        Dim rect As New Rectangle(0, 0, ctrl.Width, ctrl.Height)
+        ctrl.Region = New Region(GetRoundedPath(rect, radius))
+    End Sub
 
-            ' 3. Path Python sesuai lokasi .venv di laptop kamu
-            Dim pythonPath As String = "C:\Users\USER\Documents\python\.venv\Scripts\python.exe"
+    Private Sub Cards_Paint(sender As Object, e As PaintEventArgs) Handles GroupBox1.Paint, GroupBox2.Paint, GroupBox3.Paint, GroupBox4.Paint
+        Dim pnl As Panel = DirectCast(sender, Panel)
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
+        Dim rect As New Rectangle(0, 0, pnl.Width - 1, pnl.Height - 1)
+        Using pen As New Pen(Color.FromArgb(226, 232, 240), 1.5F)
+            e.Graphics.DrawPath(pen, GetRoundedPath(rect, 14))
+        End Using
+    End Sub
 
-            Dim result = Await Cli.Wrap(pythonPath) _
-                .WithArguments($"fuzzy_mamdani.py {argInd} {argPnj}") _
-                .ExecuteBufferedAsync()
+    Private Sub Button1_MouseEnter(sender As Object, e As EventArgs) Handles Button1.MouseEnter
+        Button1.BackColor = Color.FromArgb(29, 78, 216)
+    End Sub
 
-            ' 4. Baca hasil JSON dari Python
-            Dim json As JObject = JObject.Parse(result.StandardOutput)
-            Dim skorAkhir As Double = json("skor_akhir").ToObject(Of Double)()
-            Dim grade As String = json("grade").ToString()
+    Private Sub Button1_MouseLeave(sender As Object, e As EventArgs) Handles Button1.MouseLeave
+        Button1.BackColor = Color.FromArgb(37, 99, 235)
+    End Sub
 
-            ' 5. Tampilkan hasil
-            MessageBox.Show($"Nilai Industri: {GlobalVar.NilaiIndustri}" & vbCrLf &
-                            $"Nilai Dospem PNJ: {nilaiPnj}" & vbCrLf &
-                            $"-------------------------" & vbCrLf &
-                            $"Nilai Akhir (Fuzzy): {skorAkhir} (Grade {grade})")
+    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+        Dim totalPnj As Decimal = NumericUpDown1.Value + NumericUpDown2.Value + NumericUpDown3.Value +
+                                  NumericUpDown4.Value + NumericUpDown5.Value + NumericUpDown6.Value +
+                                  NumericUpDown7.Value + NumericUpDown8.Value + NumericUpDown9.Value
 
-        Catch ex As Exception
-            MessageBox.Show("Error: " & ex.Message)
-        End Try
+        MessageBox.Show($"Total Nilai Dospem PNJ: {totalPnj}", "Preview Penilaian", MessageBoxButtons.OK, MessageBoxIcon.Information)
     End Sub
 
 End Class
