@@ -1,8 +1,7 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class Form1
     Inherits System.Windows.Forms.Form
 
-    'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()>
     Protected Overrides Sub Dispose(disposing As Boolean)
         Try
@@ -14,94 +13,292 @@ Partial Class Form1
         End Try
     End Sub
 
-    'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
-    'NOTE: The following procedure is required by the Windows Form Designer
-    'It can be modified using the Windows Form Designer.  
-    'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
-        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Form1))
         Panel1 = New Panel()
-        Label1 = New Label()
+        lblWelcomeTitle = New Label()
+        lblWelcomeSub = New Label()
+        lblWelcomeDesc = New Label()
+        picLogo = New PictureBox()
+        lblBrand = New Label()
+        lblBrandSub = New Label()
+        pnlCard = New Panel()
+        lblHeader = New Label()
+        lblSubtitle = New Label()
+        pnlEmail = New Panel()
         txtEmail = New TextBox()
-        Label2 = New Label()
+        pnlPassword = New Panel()
         txtPassword = New TextBox()
+        btnTogglePass = New Label()
+        chkRemember = New CheckBox()
+        lnkForgot = New LinkLabel()
         btnLogin = New Button()
+        Panel1.SuspendLayout()
+        CType(picLogo, System.ComponentModel.ISupportInitialize).BeginInit()
+        pnlCard.SuspendLayout()
+        pnlEmail.SuspendLayout()
+        pnlPassword.SuspendLayout()
         SuspendLayout()
         ' 
-        ' Panel1
+        ' Panel1 (Sisi Kiri - Branding PNJ)
         ' 
-        Panel1.BackgroundImage = CType(resources.GetObject("Panel1.BackgroundImage"), Image)
-        Panel1.BackgroundImageLayout = ImageLayout.Stretch
-        Panel1.Location = New Point(0, 2)
+        Panel1.BackColor = Color.FromArgb(164, 194, 214)
+        Panel1.Controls.Add(picLogo)
+        Panel1.Controls.Add(lblWelcomeDesc)
+        Panel1.Controls.Add(lblWelcomeSub)
+        Panel1.Controls.Add(lblWelcomeTitle)
+        Panel1.Location = New Point(0, 0)
         Panel1.Name = "Panel1"
-        Panel1.Size = New Size(395, 545)
-        Panel1.TabIndex = 1
+        Panel1.Size = New Size(410, 560)
+        Panel1.TabIndex = 0
         ' 
-        ' Label1
+        ' lblWelcomeTitle
         ' 
-        Label1.AutoSize = True
-        Label1.Location = New Point(425, 154)
-        Label1.Name = "Label1"
-        Label1.Size = New Size(82, 20)
-        Label1.TabIndex = 2
-        Label1.Text = "Username :"
+        lblWelcomeTitle.Font = New Font("Segoe UI", 14.5F, FontStyle.Bold)
+        lblWelcomeTitle.ForeColor = Color.FromArgb(22, 50, 79)
+        lblWelcomeTitle.Location = New Point(20, 108)
+        lblWelcomeTitle.Name = "lblWelcomeTitle"
+        lblWelcomeTitle.Size = New Size(370, 34)
+        lblWelcomeTitle.TabIndex = 1
+        lblWelcomeTitle.Text = "WELCOME TO PKL SYSTEM"
+        lblWelcomeTitle.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblWelcomeSub
+        ' 
+        lblWelcomeSub.Font = New Font("Segoe UI", 12.0F, FontStyle.Bold)
+        lblWelcomeSub.ForeColor = Color.FromArgb(30, 58, 95)
+        lblWelcomeSub.Location = New Point(20, 144)
+        lblWelcomeSub.Name = "lblWelcomeSub"
+        lblWelcomeSub.Size = New Size(370, 30)
+        lblWelcomeSub.TabIndex = 2
+        lblWelcomeSub.Text = "Start Your Internship Journey"
+        lblWelcomeSub.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblWelcomeDesc
+        ' 
+        lblWelcomeDesc.Font = New Font("Segoe UI", 8.5F, FontStyle.Regular)
+        lblWelcomeDesc.ForeColor = Color.FromArgb(44, 76, 107)
+        lblWelcomeDesc.Location = New Point(35, 180)
+        lblWelcomeDesc.Name = "lblWelcomeDesc"
+        lblWelcomeDesc.Size = New Size(340, 54)
+        lblWelcomeDesc.TabIndex = 3
+        lblWelcomeDesc.Text = "A centralized platform to manage internship applications, approvals, monitoring, and reporting." & vbCrLf & "One System. Every PKL Process."
+        lblWelcomeDesc.TextAlign = ContentAlignment.TopCenter
+        ' 
+        ' picLogo
+        ' 
+        picLogo.BackColor = Color.White
+        picLogo.Location = New Point(130, 260)
+        picLogo.Name = "picLogo"
+        picLogo.Padding = New Padding(10)
+        picLogo.Size = New Size(150, 150)
+        picLogo.SizeMode = PictureBoxSizeMode.Zoom
+        picLogo.TabIndex = 4
+        picLogo.TabStop = False
+        ' 
+        ' lblBrand (Judul simpkl di Kanan Atas)
+        ' 
+        lblBrand.Font = New Font("Segoe UI", 24.0F, FontStyle.Bold)
+        lblBrand.ForeColor = Color.FromArgb(15, 41, 66)
+        lblBrand.Location = New Point(435, 44)
+        lblBrand.Name = "lblBrand"
+        lblBrand.Size = New Size(400, 48)
+        lblBrand.TabIndex = 1
+        lblBrand.Text = "simpkl"
+        lblBrand.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblBrandSub
+        ' 
+        lblBrandSub.Font = New Font("Segoe UI", 8.0F, FontStyle.Bold)
+        lblBrandSub.ForeColor = Color.FromArgb(71, 85, 105)
+        lblBrandSub.Location = New Point(435, 92)
+        lblBrandSub.Name = "lblBrandSub"
+        lblBrandSub.Size = New Size(400, 20)
+        lblBrandSub.TabIndex = 2
+        lblBrandSub.Text = "POLITEKNIK NEGERI JAKARTA"
+        lblBrandSub.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' pnlCard (Kartu Putih Utama)
+        ' 
+        pnlCard.BackColor = Color.White
+        pnlCard.Controls.Add(btnLogin)
+        pnlCard.Controls.Add(lnkForgot)
+        pnlCard.Controls.Add(chkRemember)
+        pnlCard.Controls.Add(pnlPassword)
+        pnlCard.Controls.Add(pnlEmail)
+        pnlCard.Controls.Add(lblSubtitle)
+        pnlCard.Controls.Add(lblHeader)
+        pnlCard.Location = New Point(460, 130)
+        pnlCard.Name = "pnlCard"
+        pnlCard.Size = New Size(350, 365)
+        pnlCard.TabIndex = 3
+        ' 
+        ' lblHeader
+        ' 
+        lblHeader.Font = New Font("Segoe UI", 15.5F, FontStyle.Bold)
+        lblHeader.ForeColor = Color.FromArgb(15, 41, 66)
+        lblHeader.Location = New Point(20, 26)
+        lblHeader.Name = "lblHeader"
+        lblHeader.Size = New Size(310, 34)
+        lblHeader.TabIndex = 0
+        lblHeader.Text = "Welcome Back"
+        lblHeader.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblSubtitle
+        ' 
+        lblSubtitle.Font = New Font("Segoe UI", 8.5F, FontStyle.Regular)
+        lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139)
+        lblSubtitle.Location = New Point(20, 60)
+        lblSubtitle.Name = "lblSubtitle"
+        lblSubtitle.Size = New Size(310, 22)
+        lblSubtitle.TabIndex = 1
+        lblSubtitle.Text = "Sign in to continue to your PKL dashboard."
+        lblSubtitle.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' pnlEmail
+        ' 
+        pnlEmail.BackColor = Color.FromArgb(238, 243, 249)
+        pnlEmail.Controls.Add(txtEmail)
+        pnlEmail.Location = New Point(28, 102)
+        pnlEmail.Name = "pnlEmail"
+        pnlEmail.Size = New Size(294, 42)
+        pnlEmail.TabIndex = 2
         ' 
         ' txtEmail
         ' 
-        txtEmail.Location = New Point(425, 191)
+        txtEmail.BackColor = Color.FromArgb(238, 243, 249)
+        txtEmail.BorderStyle = BorderStyle.None
+        txtEmail.Font = New Font("Segoe UI", 9.5F)
+        txtEmail.ForeColor = Color.FromArgb(30, 41, 59)
+        txtEmail.Location = New Point(18, 11)
         txtEmail.Name = "txtEmail"
-        txtEmail.Size = New Size(346, 27)
-        txtEmail.TabIndex = 3
+        txtEmail.PlaceholderText = "Email / Username"
+        txtEmail.Size = New Size(258, 22)
+        txtEmail.TabIndex = 0
         ' 
-        ' Label2
+        ' pnlPassword
         ' 
-        Label2.AutoSize = True
-        Label2.Location = New Point(425, 258)
-        Label2.Name = "Label2"
-        Label2.Size = New Size(81, 20)
-        Label2.TabIndex = 4
-        Label2.Text = " Password :"
+        pnlPassword.BackColor = Color.FromArgb(238, 243, 249)
+        pnlPassword.Controls.Add(btnTogglePass)
+        pnlPassword.Controls.Add(txtPassword)
+        pnlPassword.Location = New Point(28, 158)
+        pnlPassword.Name = "pnlPassword"
+        pnlPassword.Size = New Size(294, 42)
+        pnlPassword.TabIndex = 3
         ' 
         ' txtPassword
         ' 
-        txtPassword.Location = New Point(425, 281)
+        txtPassword.BackColor = Color.FromArgb(238, 243, 249)
+        txtPassword.BorderStyle = BorderStyle.None
+        txtPassword.Font = New Font("Segoe UI", 9.5F)
+        txtPassword.ForeColor = Color.FromArgb(30, 41, 59)
+        txtPassword.Location = New Point(18, 11)
         txtPassword.Name = "txtPassword"
-        txtPassword.Size = New Size(346, 27)
-        txtPassword.TabIndex = 5
+        txtPassword.PlaceholderText = "Password"
+        txtPassword.Size = New Size(228, 22)
+        txtPassword.TabIndex = 0
+        ' 
+        ' btnTogglePass
+        ' 
+        btnTogglePass.BackColor = Color.Transparent
+        btnTogglePass.Cursor = Cursors.Hand
+        btnTogglePass.Font = New Font("Segoe UI", 9.5F)
+        btnTogglePass.ForeColor = Color.FromArgb(100, 116, 139)
+        btnTogglePass.Location = New Point(252, 9)
+        btnTogglePass.Name = "btnTogglePass"
+        btnTogglePass.Size = New Size(28, 24)
+        btnTogglePass.TabIndex = 1
+        btnTogglePass.Text = "👁"
+        btnTogglePass.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' chkRemember
+        ' 
+        chkRemember.AutoSize = True
+        chkRemember.Cursor = Cursors.Hand
+        chkRemember.Font = New Font("Segoe UI", 8.0F)
+        chkRemember.ForeColor = Color.FromArgb(100, 116, 139)
+        chkRemember.Location = New Point(34, 212)
+        chkRemember.Name = "chkRemember"
+        chkRemember.Size = New Size(110, 21)
+        chkRemember.TabIndex = 4
+        chkRemember.Text = "Remember me"
+        chkRemember.UseVisualStyleBackColor = True
+        ' 
+        ' lnkForgot
+        ' 
+        lnkForgot.ActiveLinkColor = Color.FromArgb(29, 78, 216)
+        lnkForgot.AutoSize = True
+        lnkForgot.Font = New Font("Segoe UI", 8.0F)
+        lnkForgot.LinkBehavior = LinkBehavior.HoverUnderline
+        lnkForgot.LinkColor = Color.FromArgb(59, 130, 246)
+        lnkForgot.Location = New Point(214, 213)
+        lnkForgot.Name = "lnkForgot"
+        lnkForgot.Size = New Size(105, 19)
+        lnkForgot.TabIndex = 5
+        lnkForgot.TabStop = True
+        lnkForgot.Text = "Forgot Password?"
         ' 
         ' btnLogin
         ' 
-        btnLogin.Location = New Point(524, 388)
+        btnLogin.BackColor = Color.FromArgb(108, 155, 210)
+        btnLogin.Cursor = Cursors.Hand
+        btnLogin.FlatAppearance.BorderSize = 0
+        btnLogin.FlatStyle = FlatStyle.Flat
+        btnLogin.Font = New Font("Segoe UI", 10.5F, FontStyle.Bold)
+        btnLogin.ForeColor = Color.White
+        btnLogin.Location = New Point(28, 260)
         btnLogin.Name = "btnLogin"
-        btnLogin.Size = New Size(94, 29)
+        btnLogin.Size = New Size(294, 44)
         btnLogin.TabIndex = 6
-        btnLogin.Text = " Login"
-        btnLogin.UseVisualStyleBackColor = True
+        btnLogin.Text = "Login"
+        btnLogin.UseVisualStyleBackColor = False
         ' 
         ' Form1
         ' 
-        AutoScaleDimensions = New SizeF(8F, 20F)
+        AcceptButton = btnLogin
+        AutoScaleDimensions = New SizeF(8.0F, 20.0F)
         AutoScaleMode = AutoScaleMode.Font
-        ClientSize = New Size(800, 548)
-        Controls.Add(btnLogin)
-        Controls.Add(txtPassword)
-        Controls.Add(Label2)
-        Controls.Add(txtEmail)
-        Controls.Add(Label1)
+        BackColor = Color.FromArgb(244, 247, 250)
+        ClientSize = New Size(860, 560)
+        Controls.Add(pnlCard)
+        Controls.Add(lblBrandSub)
+        Controls.Add(lblBrand)
         Controls.Add(Panel1)
+        FormBorderStyle = FormBorderStyle.FixedSingle
+        MaximizeBox = False
         Name = "Form1"
-        Text = "Form1"
+        StartPosition = FormStartPosition.CenterScreen
+        Text = "Login - SIMPKL PNJ"
+        Panel1.ResumeLayout(False)
+        CType(picLogo, System.ComponentModel.ISupportInitialize).EndInit()
+        pnlCard.ResumeLayout(False)
+        pnlCard.PerformLayout()
+        pnlEmail.ResumeLayout(False)
+        pnlEmail.PerformLayout()
+        pnlPassword.ResumeLayout(False)
+        pnlPassword.PerformLayout()
         ResumeLayout(False)
-        PerformLayout()
     End Sub
+
     Friend WithEvents Panel1 As Panel
-    Friend WithEvents Label1 As Label
+    Friend WithEvents lblWelcomeTitle As Label
+    Friend WithEvents lblWelcomeSub As Label
+    Friend WithEvents lblWelcomeDesc As Label
+    Friend WithEvents picLogo As PictureBox
+    Friend WithEvents lblBrand As Label
+    Friend WithEvents lblBrandSub As Label
+    Friend WithEvents pnlCard As Panel
+    Friend WithEvents lblHeader As Label
+    Friend WithEvents lblSubtitle As Label
+    Friend WithEvents pnlEmail As Panel
     Friend WithEvents txtEmail As TextBox
-    Friend WithEvents Label2 As Label
+    Friend WithEvents pnlPassword As Panel
     Friend WithEvents txtPassword As TextBox
+    Friend WithEvents btnTogglePass As Label
+    Friend WithEvents chkRemember As CheckBox
+    Friend WithEvents lnkForgot As LinkLabel
     Friend WithEvents btnLogin As Button
 
 End Class
