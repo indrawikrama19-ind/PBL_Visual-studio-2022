@@ -1,13 +1,209 @@
 Imports System.Drawing.Drawing2D
+Imports MySql.Data.MySqlClient
 
-Public Class Form1
+Public Class Form3
 
-    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Private isLoaded As Boolean = False
+
+    Private Sub Form3_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        isLoaded = True
+        ArrangeLayout()
+        LoadMahasiswa()
+    End Sub
+
+    Private Sub LoadMahasiswa()
+        Dim kon As New koneksi()
+        Using conn As MySqlConnection = kon.GetConn()
+            Try
+                conn.Open()
+                Dim sql As String = "SELECT p.pengajuan_id, CONCAT(p.nim, ' - ', p.nama_lengkap, COALESCE(CONCAT(' (', pr.nama_perusahaan, ')'), '')) AS label_mhs " &
+                                    "FROM pengajuan_pkl p " &
+                                    "LEFT JOIN perusahaan pr ON p.perusahaan_id = pr.perusahaan_id " &
+                                    "WHERE (SELECT COUNT(*) FROM logbook_bimbingan lb WHERE lb.pengajuan_id = p.pengajuan_id) >= 8 " &
+                                    "AND EXISTS (SELECT 1 FROM laporan_akhir la WHERE la.pengajuan_id = p.pengajuan_id AND la.laporan_url IS NOT NULL AND TRIM(la.laporan_url) <> '') "
+
+                If GlobalVar.CurrentRole = "dospem_industri" AndAlso GlobalVar.CurrentUserId > 0 Then
+                    sql &= "AND pr.user_id = @uid "
+                End If
+                sql &= "ORDER BY p.nim ASC"
+
+                Using cmd As New MySqlCommand(sql, conn)
+                    If GlobalVar.CurrentRole = "dospem_industri" AndAlso GlobalVar.CurrentUserId > 0 Then
+                        cmd.Parameters.AddWithValue("@uid", GlobalVar.CurrentUserId)
+                    End If
+
+                    Dim dt As New DataTable()
+                    Using da As New MySqlDataAdapter(cmd)
+                        da.Fill(dt)
+                    End Using
+
+                    ComboBox1.DataSource = dt
+                    ComboBox1.DisplayMember = "label_mhs"
+                    ComboBox1.ValueMember = "pengajuan_id"
+
+                    If dt.Rows.Count = 0 Then
+                        MessageBox.Show("Belum ada mahasiswa magang Anda yang memenuhi syarat penilaian (minimal 8x bimbingan dan sudah upload laporan akhir).",
+                                        "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    End If
+                End Using
+            Catch ex As Exception
+                MessageBox.Show("Gagal memuat data mahasiswa: " & ex.Message, "Error Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Using
+    End Sub
+
+    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+        If ComboBox1.SelectedValue Is Nothing Then
+            MessageBox.Show("Tidak ada mahasiswa yang memenuhi syarat untuk dinilai!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        Dim pengajuanId As Integer = Convert.ToInt32(ComboBox1.SelectedValue)
+        Dim totalIndustri As Double = CDbl(NumericUpDown1.Value + NumericUpDown2.Value + NumericUpDown3.Value +
+                                           NumericUpDown4.Value + NumericUpDown5.Value + NumericUpDown6.Value +
+                                           NumericUpDown7.Value + NumericUpDown8.Value + NumericUpDown9.Value)
+
+        ' Total maksimal 9 indikator x 10 = 90 -> dikonversi ke skala 0-100
+        Dim nilaiIndustri As Double = Math.Round((totalIndustri / 90.0) * 100.0, 2)
+
+        Dim kon As New koneksi()
+        Using conn As MySqlConnection = kon.GetConn()
+            Try
+                conn.Open()
+                Dim cekSql As String = "SELECT COUNT(*) FROM penilaian_pkl WHERE pengajuan_id = @pid"
+                Dim adaData As Boolean = False
+                Using cmdCek As New MySqlCommand(cekSql, conn)
+                    cmdCek.Parameters.AddWithValue("@pid", pengajuanId)
+                    adaData = Convert.ToInt32(cmdCek.ExecuteScalar()) > 0
+                End Using
+
+                Dim sqlSave As String
+                If adaData Then
+                    sqlSave = "UPDATE penilaian_pkl SET nilai_instansi = @nilai WHERE pengajuan_id = @pid"
+                Else
+                    sqlSave = "INSERT INTO penilaian_pkl (pengajuan_id, nilai_instansi) VALUES (@pid, @nilai)"
+                End If
+
+                Using cmdSave As New MySqlCommand(sqlSave, conn)
+                    cmdSave.Parameters.AddWithValue("@pid", pengajuanId)
+                    cmdSave.Parameters.AddWithValue("@nilai", nilaiIndustri)
+                    cmdSave.ExecuteNonQuery()
+                End Using
+
+                MessageBox.Show($"Penilaian Pembimbing Industri ({nilaiIndustri}) berhasil disimpan!{vbCrLf}Silakan pilih mahasiswa lain atau tutup aplikasi jika sudah selesai.",
+                                "Berhasil Disimpan", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As Exception
+                MessageBox.Show("Gagal menyimpan nilai industri ke database: " & ex.Message, "Error Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Using
+    End Sub
+
+    Private Sub Form3_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+        Form1.Show()
+    End Sub
+
+    Private Sub Form3_Resize(sender As Object, e As EventArgs) Handles MyBase.Resize
+        If isLoaded Then ArrangeLayout()
+    End Sub
+
+    Private Sub ArrangeLayout()
+        Dim w As Integer = Me.ClientSize.Width
+        If w <= 0 Then Return
+
+        Dim isMobile As Boolean = (w < 680)
+        Dim margin As Integer = If(isMobile, 14, 24)
+        Dim contentW As Integer = Math.Min(940, w - (margin * 2))
+        Dim startX As Integer = (w - contentW) \ 2
+
+        pnlTop.Location = New Point(0, 0)
+        pnlTop.Size = New Size(Math.Max(w, contentW + margin * 2), 60)
+        lblPageTitle.Location = New Point(startX, 9)
+        lblPageTitle.Text = If(isMobile, "simpkl • Penilaian Industri (F5)", "simpkl • Penilaian Pembimbing Industri (F5)")
+        lblPageSub.Location = New Point(startX + 2, 37)
+        lblPageSub.Text = If(isMobile, "Evaluasi Kompetensi Teknis & Non-Teknis", "Evaluasi Kompetensi Non-Teknis dan Teknis Lapangan — Politeknik Negeri Jakarta")
+
+        GroupBox1.Location = New Point(startX, 70)
+        If isMobile Then
+            GroupBox1.Size = New Size(contentW, 82)
+            Label1.Location = New Point(16, 12)
+            ComboBox1.Location = New Point(16, 38)
+            ComboBox1.Size = New Size(contentW - 32, 29)
+        Else
+            GroupBox1.Size = New Size(contentW, 54)
+            Label1.Location = New Point(20, 17)
+            ComboBox1.Location = New Point(165, 13)
+            ComboBox1.Size = New Size(Math.Min(450, contentW - 190), 29)
+        End If
+
+        LayoutSectionCard(GroupBox2, lblSec1,
+                          {Label2, Label3, Label4},
+                          {NumericUpDown1, NumericUpDown2, NumericUpDown3},
+                          startX, GroupBox1.Bottom + 12, contentW, isMobile)
+
+        LayoutSectionCard(GroupBox3, lblSec2,
+                          {Label7, Label5, Label8},
+                          {NumericUpDown4, NumericUpDown7, NumericUpDown6},
+                          startX, GroupBox2.Bottom + 12, contentW, isMobile)
+
+        LayoutSectionCard(GroupBox4, lblSec3,
+                          {Label10, Label9, Label6},
+                          {NumericUpDown9, NumericUpDown8, NumericUpDown5},
+                          startX, GroupBox3.Bottom + 12, contentW, isMobile)
+
+        Dim btnY As Integer = GroupBox4.Bottom + 16
+        If isMobile Then
+            Button1.Location = New Point(startX, btnY)
+            Button1.Size = New Size(contentW, 42)
+        Else
+            Button1.Size = New Size(260, 42)
+            Button1.Location = New Point(startX + contentW - 260, btnY)
+        End If
+
         SetRoundedRegion(GroupBox1, 14)
         SetRoundedRegion(GroupBox2, 14)
         SetRoundedRegion(GroupBox3, 14)
         SetRoundedRegion(GroupBox4, 14)
         SetRoundedRegion(Button1, 21)
+
+        GroupBox1.Invalidate()
+        GroupBox2.Invalidate()
+        GroupBox3.Invalidate()
+        GroupBox4.Invalidate()
+    End Sub
+
+    Private Sub LayoutSectionCard(card As Panel, header As Label, labels() As Label, inputs() As NumericUpDown, x As Integer, y As Integer, width As Integer, isMobile As Boolean)
+        Dim pad As Integer = If(isMobile, 16, 20)
+        header.Location = New Point(pad, 10)
+
+        If isMobile Then
+            Dim curY As Integer = 38
+            Dim itemW As Integer = width - (pad * 2)
+            For i As Integer = 0 To labels.Length - 1
+                labels(i).MaximumSize = New Size(itemW, 0)
+                labels(i).Location = New Point(pad, curY)
+                inputs(i).Location = New Point(pad, labels(i).Bottom + 4)
+                inputs(i).Size = New Size(itemW, 29)
+                curY = inputs(i).Bottom + 10
+            Next
+            card.Location = New Point(x, y)
+            card.Size = New Size(width, curY + 4)
+        Else
+            Dim gap As Integer = 24
+            Dim colW As Integer = (width - (pad * 2) - gap) \ 2
+            Dim rows As Integer = CInt(Math.Ceiling(labels.Length / 2.0))
+            For i As Integer = 0 To labels.Length - 1
+                Dim col As Integer = i Mod 2
+                Dim row As Integer = i \ 2
+                Dim ix As Integer = pad + col * (colW + gap)
+                Dim iy As Integer = 36 + row * 56
+                labels(i).MaximumSize = New Size(colW, 0)
+                labels(i).Location = New Point(ix, iy)
+                inputs(i).Location = New Point(ix, iy + 20)
+                inputs(i).Size = New Size(colW, 29)
+            Next
+            card.Location = New Point(x, y)
+            card.Size = New Size(width, 36 + rows * 56 + 6)
+        End If
     End Sub
 
     Private Function GetRoundedPath(rect As Rectangle, radius As Integer) As GraphicsPath
@@ -41,17 +237,6 @@ Public Class Form1
 
     Private Sub Button1_MouseLeave(sender As Object, e As EventArgs) Handles Button1.MouseLeave
         Button1.BackColor = Color.FromArgb(37, 99, 235)
-    End Sub
-
-    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
-        Dim totalIndustri As Double = NumericUpDown1.Value + NumericUpDown2.Value + NumericUpDown3.Value +
-                                      NumericUpDown4.Value + NumericUpDown5.Value + NumericUpDown6.Value +
-                                      NumericUpDown7.Value + NumericUpDown8.Value + NumericUpDown9.Value
-
-        Dim nilaiIndustri As Double = Math.Round((totalIndustri / 90.0) * 100.0, 2)
-
-        MessageBox.Show($"Nilai Industri ({nilaiIndustri}) tersimpan! Lanjut ke Form Dospem.",
-                        "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
     End Sub
 
 End Class

@@ -42,7 +42,7 @@ Partial Class Form1
         pnlPassword.SuspendLayout()
         SuspendLayout()
         ' 
-        ' Panel1 (Sisi Kiri - Branding PNJ)
+        ' Panel1
         ' 
         Panel1.BackColor = Color.FromArgb(164, 194, 214)
         Panel1.Controls.Add(picLogo)
@@ -56,7 +56,7 @@ Partial Class Form1
         ' 
         ' lblWelcomeTitle
         ' 
-        lblWelcomeTitle.Font = New Font("Segoe UI", 14.5F, FontStyle.Bold)
+        lblWelcomeTitle.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
         lblWelcomeTitle.ForeColor = Color.FromArgb(22, 50, 79)
         lblWelcomeTitle.Location = New Point(20, 108)
         lblWelcomeTitle.Name = "lblWelcomeTitle"
@@ -67,7 +67,7 @@ Partial Class Form1
         ' 
         ' lblWelcomeSub
         ' 
-        lblWelcomeSub.Font = New Font("Segoe UI", 12.0F, FontStyle.Bold)
+        lblWelcomeSub.Font = New Font("Segoe UI", 11.5F, FontStyle.Bold)
         lblWelcomeSub.ForeColor = Color.FromArgb(30, 58, 95)
         lblWelcomeSub.Location = New Point(20, 144)
         lblWelcomeSub.Name = "lblWelcomeSub"
@@ -92,13 +92,13 @@ Partial Class Form1
         picLogo.BackColor = Color.White
         picLogo.Location = New Point(130, 260)
         picLogo.Name = "picLogo"
-        picLogo.Padding = New Padding(10)
+        picLogo.Padding = New Padding(8)
         picLogo.Size = New Size(150, 150)
         picLogo.SizeMode = PictureBoxSizeMode.Zoom
         picLogo.TabIndex = 4
         picLogo.TabStop = False
         ' 
-        ' lblBrand (Judul simpkl di Kanan Atas)
+        ' lblBrand
         ' 
         lblBrand.Font = New Font("Segoe UI", 24.0F, FontStyle.Bold)
         lblBrand.ForeColor = Color.FromArgb(15, 41, 66)
@@ -120,7 +120,7 @@ Partial Class Form1
         lblBrandSub.Text = "POLITEKNIK NEGERI JAKARTA"
         lblBrandSub.TextAlign = ContentAlignment.MiddleCenter
         ' 
-        ' pnlCard (Kartu Putih Utama)
+        ' pnlCard
         ' 
         pnlCard.BackColor = Color.White
         pnlCard.Controls.Add(btnLogin)
@@ -260,14 +260,16 @@ Partial Class Form1
         AcceptButton = btnLogin
         AutoScaleDimensions = New SizeF(8.0F, 20.0F)
         AutoScaleMode = AutoScaleMode.Font
+        AutoScroll = True
         BackColor = Color.FromArgb(244, 247, 250)
         ClientSize = New Size(860, 560)
         Controls.Add(pnlCard)
         Controls.Add(lblBrandSub)
         Controls.Add(lblBrand)
         Controls.Add(Panel1)
-        FormBorderStyle = FormBorderStyle.FixedSingle
-        MaximizeBox = False
+        FormBorderStyle = FormBorderStyle.Sizable
+        MaximizeBox = True
+        MinimumSize = New Size(380, 620)
         Name = "Form1"
         StartPosition = FormStartPosition.CenterScreen
         Text = "Login - SIMPKL PNJ"

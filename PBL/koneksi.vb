@@ -3,9 +3,9 @@
 Public Class koneksi
     Private conn As MySqlConnection
 
-    ' Fungsi untuk mengambil objek koneksi
+    ' Fungsi untuk mengambil objek koneksi ke database db_sistem_pkl
     Public Function GetConn() As MySqlConnection
-        Dim connString As String = "Server=localhost;Database=campushub;Uid=root;Pwd=;"
+        Dim connString As String = "Server=localhost;Database=db_sistem_pkl;Uid=root;Pwd=;"
         conn = New MySqlConnection(connString)
         Return conn
     End Function
@@ -15,8 +15,8 @@ Public Class koneksi
         Dim db As MySqlConnection = GetConn()
         Try
             db.Open()
-            MessageBox.Show("Koneksi ke Database MySQL Berhasil!", "Status Koneksi", MessageBoxButtons.OK, MessageBoxIcon.Information)
-            db.Close() ' Tutup kembali setelah tes selesai
+            MessageBox.Show("Koneksi ke Database db_sistem_pkl Berhasil!", "Status Koneksi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            db.Close()
         Catch ex As Exception
             MessageBox.Show("Koneksi Gagal! Pesan Error: " & ex.Message, "Error Koneksi", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try

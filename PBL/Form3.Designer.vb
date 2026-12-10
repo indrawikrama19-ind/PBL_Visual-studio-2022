@@ -1,5 +1,5 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
-Partial Class Form1
+Partial Class Form3
     Inherits System.Windows.Forms.Form
 
     <System.Diagnostics.DebuggerNonUserCode()>
@@ -77,11 +77,11 @@ Partial Class Form1
         ' lblPageTitle
         ' 
         lblPageTitle.AutoSize = True
-        lblPageTitle.Font = New Font("Segoe UI", 13.5F, FontStyle.Bold)
+        lblPageTitle.Font = New Font("Segoe UI", 13.0F, FontStyle.Bold)
         lblPageTitle.ForeColor = Color.FromArgb(15, 41, 66)
         lblPageTitle.Location = New Point(24, 9)
         lblPageTitle.Name = "lblPageTitle"
-        lblPageTitle.Size = New Size(424, 31)
+        lblPageTitle.Size = New Size(412, 30)
         lblPageTitle.TabIndex = 0
         lblPageTitle.Text = "simpkl • Penilaian Pembimbing Industri (F5)"
         ' 
@@ -410,10 +410,12 @@ Partial Class Form1
         Button1.Text = "Simpan & Lanjut ke Dospem"
         Button1.UseVisualStyleBackColor = False
         ' 
-        ' Form1
+        ' Form3
         ' 
         AutoScaleDimensions = New SizeF(8.0F, 20.0F)
         AutoScaleMode = AutoScaleMode.Font
+        AutoScroll = True
+        AutoScrollMargin = New Size(0, 20)
         BackColor = Color.FromArgb(244, 247, 250)
         ClientSize = New Size(984, 666)
         Controls.Add(Button1)
@@ -422,9 +424,10 @@ Partial Class Form1
         Controls.Add(GroupBox2)
         Controls.Add(GroupBox1)
         Controls.Add(pnlTop)
-        FormBorderStyle = FormBorderStyle.FixedSingle
-        MaximizeBox = False
-        Name = "Form1"
+        FormBorderStyle = FormBorderStyle.Sizable
+        MaximizeBox = True
+        MinimumSize = New Size(380, 560)
+        Name = "Form3"
         StartPosition = FormStartPosition.CenterScreen
         Text = "Penilaian Pembimbing Industri (F5) - SIMPKL PNJ"
         pnlTop.ResumeLayout(False)
