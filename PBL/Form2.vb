@@ -20,10 +20,10 @@ Public Class Form2
             Try
                 conn.Open()
                 Dim sql As String = "SELECT p.pengajuan_id, CONCAT(p.nim, ' - ', p.nama_lengkap) AS label_mhs " &
-                                    "FROM pengajuan_pkl p " &
-                                    "LEFT JOIN dosen_pembimbing dp ON p.dospem_id = dp.dospem_id " &
-                                    "WHERE (SELECT COUNT(*) FROM logbook_bimbingan lb WHERE lb.pengajuan_id = p.pengajuan_id) >= 8 " &
-                                    "AND EXISTS (SELECT 1 FROM laporan_akhir la WHERE la.pengajuan_id = p.pengajuan_id AND la.laporan_url IS NOT NULL AND TRIM(la.laporan_url) <> '') "
+                                        "FROM pengajuan_pkl p " &
+                                        "LEFT JOIN dosen_pembimbing dp ON p.dospem_id = dp.dospem_id " &
+                                        "WHERE (SELECT COUNT(*) FROM logbook_bimbingan lb WHERE lb.pengajuan_id = p.pengajuan_id) >= 8 " &
+                                        "AND EXISTS (SELECT 1 FROM laporan_akhir la WHERE la.pengajuan_id = p.pengajuan_id AND la.laporan_url IS NOT NULL AND TRIM(la.laporan_url) <> '') "
 
                 If GlobalVar.CurrentRole = "dosen_pembimbing" AndAlso GlobalVar.CurrentUserId > 0 Then
                     sql &= "AND (dp.user_id = @uid OR p.dospem_id IS NULL) "
@@ -46,7 +46,7 @@ Public Class Form2
 
                     If dt.Rows.Count = 0 Then
                         MessageBox.Show("Belum ada mahasiswa bimbingan Anda yang memenuhi syarat penilaian (minimal 8x bimbingan dan sudah upload laporan akhir).",
-                                        "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                            "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                     End If
                 End Using
             Catch ex As Exception
@@ -112,8 +112,8 @@ Public Class Form2
 
         Dim pengajuanId As Integer = Convert.ToInt32(ComboBox1.SelectedValue)
         Dim totalPnj As Double = CDbl(NumericUpDown1.Value + NumericUpDown2.Value + NumericUpDown3.Value +
-                                      NumericUpDown4.Value + NumericUpDown5.Value + NumericUpDown6.Value +
-                                      NumericUpDown7.Value + NumericUpDown8.Value + NumericUpDown9.Value)
+                                          NumericUpDown4.Value + NumericUpDown5.Value + NumericUpDown6.Value +
+                                          NumericUpDown7.Value + NumericUpDown8.Value + NumericUpDown9.Value)
 
         ' Jika input > 100 (misal 9 indikator masing-masing 0-100), normalisasi ke skala 0-100
         Dim nilaiDospem As Double = If(totalPnj > 100, Math.Round(totalPnj / 9.0, 2), Math.Round(totalPnj, 2))
@@ -147,8 +147,8 @@ Public Class Form2
                     End Using
 
                     MessageBox.Show($"Nilai Dosen Pembimbing ({nilaiDospem}) berhasil disimpan!{vbCrLf}{vbCrLf}" &
-                                    "Catatan: Nilai Akhir & Grade belum dihitung karena Pembimbing Industri belum menginput nilai.",
-                                    "Tersimpan (Menunggu Nilai Industri)", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                        "Catatan: Nilai Akhir & Grade belum dihitung karena Pembimbing Industri belum menginput nilai.",
+                                        "Tersimpan (Menunggu Nilai Industri)", MessageBoxButtons.OK, MessageBoxIcon.Information)
                     Return
                 End If
 
@@ -172,11 +172,11 @@ Public Class Form2
                 End Using
 
                 MessageBox.Show($"Penilaian berhasil disimpan ke db_sistem_pkl!{vbCrLf}{vbCrLf}" &
-                                $"Nilai Industri (60%): {nilaiInd}{vbCrLf}" &
-                                $"Nilai Dospem PNJ (40%): {nilaiDospem}{vbCrLf}" &
-                                $"Nilai Akhir (Fuzzy): {hasilFuzzy.SkorAkhir}{vbCrLf}" &
-                                $"Grade: {hasilFuzzy.Grade}",
-                                "Hasil Penilaian PKL", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                    $"Nilai Industri (60%): {nilaiInd}{vbCrLf}" &
+                                    $"Nilai Dospem PNJ (40%): {nilaiDospem}{vbCrLf}" &
+                                    $"Nilai Akhir (Fuzzy): {hasilFuzzy.SkorAkhir}{vbCrLf}" &
+                                    $"Grade: {hasilFuzzy.Grade}",
+                                    "Hasil Penilaian PKL", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End Using
 
         Catch ex As Exception
@@ -222,19 +222,19 @@ Public Class Form2
         End If
 
         LayoutSectionCard(GroupBox2, lblSec1,
-                          {Label2, Label3, Label4},
-                          {NumericUpDown1, NumericUpDown2, NumericUpDown3},
-                          startX, GroupBox1.Bottom + 12, contentW, isMobile)
+                              {Label2, Label3, Label4},
+                              {NumericUpDown1, NumericUpDown2, NumericUpDown3},
+                              startX, GroupBox1.Bottom + 12, contentW, isMobile)
 
         LayoutSectionCard(GroupBox3, lblSec2,
-                          {Label7, Label8, Label5, Label6},
-                          {NumericUpDown4, NumericUpDown6, NumericUpDown7, NumericUpDown5},
-                          startX, GroupBox2.Bottom + 12, contentW, isMobile)
+                              {Label7, Label8, Label5, Label6},
+                              {NumericUpDown4, NumericUpDown6, NumericUpDown7, NumericUpDown5},
+                              startX, GroupBox2.Bottom + 12, contentW, isMobile)
 
         LayoutSectionCard(GroupBox4, lblSec3,
-                          {Label12, Label10},
-                          {NumericUpDown9, NumericUpDown8},
-                          startX, GroupBox3.Bottom + 12, contentW, isMobile)
+                              {Label12, Label10},
+                              {NumericUpDown9, NumericUpDown8},
+                              startX, GroupBox3.Bottom + 12, contentW, isMobile)
 
         Dim btnY As Integer = GroupBox4.Bottom + 16
         If isMobile Then

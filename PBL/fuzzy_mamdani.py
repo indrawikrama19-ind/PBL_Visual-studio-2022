@@ -5,6 +5,10 @@ import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
 def hitung_fuzzy(nilai_ind, nilai_pnj):
+    # Pastikan input aman di rentang 0 - 100
+    nilai_ind = float(np.clip(nilai_ind, 0, 100))
+    nilai_pnj = float(np.clip(nilai_pnj, 0, 100))
+
     # 1. Variabel Input & Output (Skala 0 - 100)
     industri = ctrl.Antecedent(np.arange(0, 101, 1), 'industri')
     pnj = ctrl.Antecedent(np.arange(0, 101, 1), 'pnj')
@@ -18,15 +22,18 @@ def hitung_fuzzy(nilai_ind, nilai_pnj):
 
     # 3. Rule Base (Komposisi 60% Industri & 40% PNJ)
     rules = [
+        # Jika Industri BAIK (60% dominan)
         ctrl.Rule(industri['baik'] & pnj['baik'], akhir['baik']),
         ctrl.Rule(industri['baik'] & pnj['cukup'], akhir['baik']),
         ctrl.Rule(industri['baik'] & pnj['kurang'], akhir['cukup']),
-        
+
+        # Jika Industri CUKUP
         ctrl.Rule(industri['cukup'] & pnj['baik'], akhir['baik']),
         ctrl.Rule(industri['cukup'] & pnj['cukup'], akhir['cukup']),
         ctrl.Rule(industri['cukup'] & pnj['kurang'], akhir['kurang']),
-        
-        ctrl.Rule(industri['kurang'] & pnj['baik'], akhir['cukup']),
+
+        # Jika Industri KURANG (60% dominan turun)
+        ctrl.Rule(industri['kurang'] & pnj['baik'], akhir['kurang']),   # <-- Diubah dari 'cukup' jadi 'kurang'
         ctrl.Rule(industri['kurang'] & pnj['cukup'], akhir['kurang']),
         ctrl.Rule(industri['kurang'] & pnj['kurang'], akhir['kurang']),
     ]
@@ -40,7 +47,7 @@ def hitung_fuzzy(nilai_ind, nilai_pnj):
     simulasi.compute()
 
     skor_fuzzy = round(float(simulasi.output['akhir']), 2)
-    
+
     # Konversi ke Huruf Mutu
     if skor_fuzzy >= 80:
         grade = "A"
@@ -55,7 +62,7 @@ def hitung_fuzzy(nilai_ind, nilai_pnj):
 
 if __name__ == "__main__":
     # Dipanggil dari VB.NET: python fuzzy_mamdani.py <nilai_ind> <nilai_pnj>
-    ind_in = float(sys.argv[1])
-    pnj_in = float(sys.argv[2])
+    ind_in = float(sys.argv[1].replace(",", "."))
+    pnj_in = float(sys.argv[2].replace(",", "."))
     hasil = hitung_fuzzy(ind_in, pnj_in)
     print(json.dumps(hasil))

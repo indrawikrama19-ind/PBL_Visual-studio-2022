@@ -1,5 +1,8 @@
 Imports System.Drawing.Drawing2D
+Imports System.Globalization
+Imports System.Diagnostics
 Imports MySql.Data.MySqlClient
+Imports Newtonsoft.Json.Linq
 
 Public Class Form3
 
@@ -52,6 +55,55 @@ Public Class Form3
         End Using
     End Sub
 
+    Private Function AmbilNilaiDospemDariDB(pengajuanId As Integer) As Double
+        Dim kon As New koneksi()
+        Using conn As MySqlConnection = kon.GetConn()
+            conn.Open()
+            Dim sql As String = "SELECT nilai_dospem FROM penilaian_pkl WHERE pengajuan_id = @pid LIMIT 1"
+            Using cmd As New MySqlCommand(sql, conn)
+                cmd.Parameters.AddWithValue("@pid", pengajuanId)
+                Dim res As Object = cmd.ExecuteScalar()
+                If res IsNot Nothing AndAlso Not IsDBNull(res) Then
+                    Return Convert.ToDouble(res)
+                End If
+            End Using
+        End Using
+        Return -1
+    End Function
+
+    Private Function JalankanFuzzyPython(nilaiInd As Double, nilaiPnj As Double) As (SkorAkhir As Double, Grade As String)
+        Dim scriptPath As String = IO.Path.Combine(Application.StartupPath, "fuzzy_mamdani.py")
+        If Not IO.File.Exists(scriptPath) Then
+            scriptPath = IO.Path.GetFullPath(IO.Path.Combine(Application.StartupPath, "..\..\..\fuzzy_mamdani.py"))
+        End If
+
+        Dim argInd As String = nilaiInd.ToString("0.##", CultureInfo.InvariantCulture)
+        Dim argPnj As String = nilaiPnj.ToString("0.##", CultureInfo.InvariantCulture)
+
+        Dim psi As New ProcessStartInfo()
+        psi.FileName = "python"
+        psi.Arguments = $"""{scriptPath}"" {argInd} {argPnj}"
+        psi.UseShellExecute = False
+        psi.RedirectStandardOutput = True
+        psi.RedirectStandardError = True
+        psi.CreateNoWindow = True
+
+        Using proc As Process = Process.Start(psi)
+            Dim output As String = proc.StandardOutput.ReadToEnd().Trim()
+            Dim errOut As String = proc.StandardError.ReadToEnd().Trim()
+            proc.WaitForExit()
+
+            If proc.ExitCode <> 0 OrElse String.IsNullOrEmpty(output) Then
+                Throw New Exception("Gagal menjalankan fuzzy_mamdani.py: " & errOut)
+            End If
+
+            Dim jsonObj As JObject = JObject.Parse(output)
+            Dim skor As Double = jsonObj("skor_akhir").Value(Of Double)()
+            Dim grd As String = jsonObj("grade").Value(Of String)()
+            Return (skor, grd)
+        End Using
+    End Function
+
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         If ComboBox1.SelectedValue Is Nothing Then
             MessageBox.Show("Tidak ada mahasiswa yang memenuhi syarat untuk dinilai!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -66,9 +118,11 @@ Public Class Form3
         ' Total maksimal 9 indikator x 10 = 90 -> dikonversi ke skala 0-100
         Dim nilaiIndustri As Double = Math.Round((totalIndustri / 90.0) * 100.0, 2)
 
-        Dim kon As New koneksi()
-        Using conn As MySqlConnection = kon.GetConn()
-            Try
+        Try
+            Dim nilaiDospem As Double = AmbilNilaiDospemDariDB(pengajuanId)
+            Dim kon As New koneksi()
+
+            Using conn As MySqlConnection = kon.GetConn()
                 conn.Open()
                 Dim cekSql As String = "SELECT COUNT(*) FROM penilaian_pkl WHERE pengajuan_id = @pid"
                 Dim adaData As Boolean = False
@@ -77,25 +131,56 @@ Public Class Form3
                     adaData = Convert.ToInt32(cmdCek.ExecuteScalar()) > 0
                 End Using
 
+                ' Jika dospem belum menilai, tahan nilai_instansi dulu tanpa hitung Fuzzy
+                If nilaiDospem < 0 Then
+                    Dim sqlIndOnly As String
+                    If adaData Then
+                        sqlIndOnly = "UPDATE penilaian_pkl SET nilai_instansi = @ind WHERE pengajuan_id = @pid"
+                    Else
+                        sqlIndOnly = "INSERT INTO penilaian_pkl (pengajuan_id, nilai_instansi) VALUES (@pid, @ind)"
+                    End If
+
+                    Using cmdSave As New MySqlCommand(sqlIndOnly, conn)
+                        cmdSave.Parameters.AddWithValue("@pid", pengajuanId)
+                        cmdSave.Parameters.AddWithValue("@ind", nilaiIndustri)
+                        cmdSave.ExecuteNonQuery()
+                    End Using
+
+                    MessageBox.Show($"Penilaian Pembimbing Industri ({nilaiIndustri}) berhasil disimpan!{vbCrLf}{vbCrLf}" &
+                                    "Catatan: Nilai Akhir & Grade belum dihitung karena Dosen Pembimbing PNJ belum menginput nilai.",
+                                    "Tersimpan (Menunggu Nilai Dospem)", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Return
+                End If
+
+                ' Jika nilai dospem sudah ada, langsung hitung Fuzzy Mamdani (60% Industri, 40% Dospem)
+                Dim hasilFuzzy = JalankanFuzzyPython(nilaiIndustri, nilaiDospem)
+
                 Dim sqlSave As String
                 If adaData Then
-                    sqlSave = "UPDATE penilaian_pkl SET nilai_instansi = @nilai WHERE pengajuan_id = @pid"
+                    sqlSave = "UPDATE penilaian_pkl SET nilai_instansi = @ind, nilai_akhir = @akhir, grade = @grade WHERE pengajuan_id = @pid"
                 Else
-                    sqlSave = "INSERT INTO penilaian_pkl (pengajuan_id, nilai_instansi) VALUES (@pid, @nilai)"
+                    sqlSave = "INSERT INTO penilaian_pkl (pengajuan_id, nilai_instansi, nilai_dospem, nilai_akhir, grade) VALUES (@pid, @ind, @pnj, @akhir, @grade)"
                 End If
 
                 Using cmdSave As New MySqlCommand(sqlSave, conn)
                     cmdSave.Parameters.AddWithValue("@pid", pengajuanId)
-                    cmdSave.Parameters.AddWithValue("@nilai", nilaiIndustri)
+                    cmdSave.Parameters.AddWithValue("@ind", nilaiIndustri)
+                    cmdSave.Parameters.AddWithValue("@pnj", nilaiDospem)
+                    cmdSave.Parameters.AddWithValue("@akhir", hasilFuzzy.SkorAkhir)
+                    cmdSave.Parameters.AddWithValue("@grade", hasilFuzzy.Grade)
                     cmdSave.ExecuteNonQuery()
                 End Using
 
-                MessageBox.Show($"Penilaian Pembimbing Industri ({nilaiIndustri}) berhasil disimpan!{vbCrLf}Silakan pilih mahasiswa lain atau tutup aplikasi jika sudah selesai.",
-                                "Berhasil Disimpan", MessageBoxButtons.OK, MessageBoxIcon.Information)
-            Catch ex As Exception
-                MessageBox.Show("Gagal menyimpan nilai industri ke database: " & ex.Message, "Error Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
-            End Try
-        End Using
+                MessageBox.Show($"Penilaian berhasil disimpan ke db_sistem_pkl!{vbCrLf}{vbCrLf}" &
+                                $"Nilai Industri (60%): {nilaiIndustri}{vbCrLf}" &
+                                $"Nilai Dospem PNJ (40%): {nilaiDospem}{vbCrLf}" &
+                                $"Nilai Akhir (Fuzzy): {hasilFuzzy.SkorAkhir}{vbCrLf}" &
+                                $"Grade: {hasilFuzzy.Grade}",
+                                "Hasil Penilaian PKL", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            End Using
+        Catch ex As Exception
+            MessageBox.Show("Gagal memproses penilaian industri: " & ex.Message, "Error Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
     Private Sub Form3_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
